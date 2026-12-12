@@ -1,0 +1,124 @@
+---
+title: "8 AI agent architectures and when to use each"
+slug: ai-agent-architectures
+summary: "Pick the smallest one that works. Eight agent architectures, from a single agent with tools to multi-agent loops, with where I'd use each in a real product."
+type: "Carousel"
+series: "AI Agents, Simplified"
+date: ""
+readingTime: "6 min read"
+tags: ["AI Agents", "LLMs", "Product Strategy", "MCP"]
+linkedinUrl: "https://lnkd.in/p/d2NMWx5M"
+credit: "Framework adapted from Pawel Huryn · productcompass.pm"
+order: 1
+---
+
+{/* TODO(chinmayi): add the LinkedIn publish date (YYYY-MM-DD) in the frontmatter. */}
+
+Every week someone asks me which agent setup they should use. The honest answer is almost always: **the smallest one that works.**
+
+Agent architectures sit on a ladder. At the bottom is one agent with a few tools. At the top are teams of agents fanning out work and looping until they're done. Every step up buys you capability, and costs you speed, money and the ability to understand what went wrong.
+
+Here are the eight architectures I think about, what each one is good for, and where I'd use it in a real product. All of them can be built in n8n with no code.
+
+<LinkedInPost href="https://lnkd.in/p/d2NMWx5M" label="Prefer slides? This started as a LinkedIn carousel." />
+
+## Single-agent setups
+
+### 01. Agent with tools
+
+The agent plans, then it acts. It can read your contacts, draft an email and send it, all inside one loop.
+
+**Use it:** most jobs stop right here.
+
+**In a product:** a sales assistant that checks the CRM, drafts the follow-up email and books the meeting.
+
+### 02. Tools plus MCP servers
+
+Same agent, but its connections to Jira, GitHub or Slack come through MCP servers, standard connections instead of custom integrations. Skip it when a simple CLI will do the job.
+
+**Use it:** when an MCP server already exists for the tool you need.
+
+**In a product:** a PM copilot that pulls Jira tickets, GitHub PRs and Slack threads into one weekly status update.
+
+### 03. Router
+
+A fancy name for a condition. An input comes in, a rule decides where it goes. Same input, same answer, every time.
+
+**Use it:** for branches you already know.
+
+**In a product:** support triage. Billing questions go to billing, bug reports go to the support queue.
+
+### 04. Human in the loop
+
+The agent does the work, then it stops and waits for you to approve before anything happens.
+
+**Use it:** for anything that spends money, or anything a customer will see.
+
+**In a product:** an AI support agent proposes a refund. A human approves it before any money moves.
+
+### 05. Agent calling other agents
+
+The agent decides on its own whether it needs help, and calls a specialist agent when it does. It's cheap to add and much harder to debug.
+
+**Use it:** but log every call, or you go blind.
+
+**In a product:** a PRD assistant that calls a research agent for competitor data and a writer agent for the first draft.
+
+## Multi-agent setups
+
+### 06. Sequential
+
+Agents work in a fixed order. One clarifies, the next executes, the next sends. It's slow, and it's easy to reason about.
+
+**Use it:** when step two needs the output of step one.
+
+**In a product:** feature-request intake. One agent clarifies the ask with the customer, the next writes the ticket.
+
+### 07. Hierarchy, in parallel
+
+A lead agent fans work out to several workers at once, then merges what they return. It's fast, and your bill scales with it.
+
+**Use it:** when the parts don't need each other.
+
+**In a product:** competitor analysis. One worker per competitor, then the lead merges it all into one comparison.
+
+### 08. Hierarchy with a loop
+
+Like the parallel hierarchy, but it keeps going, pass after pass. Workers search in parallel and feed one shared knowledge base until the job is done.
+
+**Use it:** for work one pass won't finish.
+
+**In a product:** user-research synthesis. Agents keep mining interviews into one insight base until the themes stop shifting.
+
+## Two lessons from working with agents
+
+<Callout title="A. Orchestration beats autonomy">
+If your prompt reads like code, make it a deterministic workflow, with maybe one LLM call inside. It's cheaper, faster and more reliable. In 2026 we call this the harness.
+</Callout>
+
+<Callout title="B. Easy to build, hard to debug">
+Agents calling agents get messy fast, especially across levels. Double down on observability. And explain the *why* in your instructions, so agents make better decisions on their own.
+</Callout>
+
+## The cheat sheet
+
+| # | Architecture | Use it when |
+| --- | --- | --- |
+| 01 | Agent with tools | Most jobs |
+| 02 | Tools + MCP | A standard connector exists |
+| 03 | Router | Branches you already know |
+| 04 | Human in the loop | Money or customers are involved |
+| 05 | Agent calling agents | It may need help (log it!) |
+| 06 | Sequential | Step two needs step one |
+| 07 | Parallel hierarchy | Parts are independent |
+| 08 | Hierarchy + loop | One pass won't finish |
+
+Complexity goes up as you go down the list. Start at the top.
+
+## One last thing
+
+**Start simple. Add agents only when it breaks.**
+
+Save this for your next build, and share it with a builder who's about to reach for a multi-agent system on day one.
+
+<LinkedInPost href="https://lnkd.in/p/d2NMWx5M" label="Join the conversation on LinkedIn" />

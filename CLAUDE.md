@@ -122,7 +122,7 @@ triplets (so `bg-accent/20` works); hex values are in the comments.
 6. **Respect `prefers-reduced-motion`.** Every animation or transition needs a
    reduced-motion fallback (`motion-reduce:` utilities or a media query).
 7. **Icons: lucide-react only. No emoji or text glyphs (✓ ✦ ☰) as icons, except the
-   Contact section and the My Toolkit headings, which use emoji by design.** Those live in `content/site.ts`
+   Contact section, the My Toolkit headings, and the Who I Help and Advisory & Mentorship sections (`site.whoIHelp`, `site.advisory`), which use emoji by design.** Those live in `content/site.ts`
    (`contact.*Icon`, `chips[].icon`), render through `ui/Emoji` (`aria-hidden`, tailwind
    `font-emoji`). They are set in a ~7 KB **subset** of Noto Color Emoji loaded with
    `next/font/local` (`app/emoji-font.ts`, files + how to regenerate in `app/fonts/README.md`),
@@ -214,13 +214,13 @@ can be gated the same way: give a `site.nav` entry `feature: "<flag>"`; the head
 ## Feature flag: newsletter
 
 `content/site.ts` → `features: { newsletter: false }`. While false, nothing
-newsletter-related renders: the Writing band and the "Newsletter" post card are
-hidden (2 centred cards + a LinkedIn profile card (`ui/ProfileCard`, whole card is one link) instead), the hero chip
+newsletter-related renders: the Writing band is
+hidden (the post cards from `content/writing` + a LinkedIn profile card (`ui/ProfileCard`, whole card is one link) instead), the hero chip
 uses `writingChip`, and Offers waitlist/notify buttons use `hrefNoNewsletter`
 (mailto). All newsletter code stays (`NewsletterForm`, types, `site.newsletter`).
 To turn it on: set up the provider + `actionUrl` (TODOs in `site.ts`), then set
 the flag to `true`. Components read it only through the helpers `heroChips()`,
-`visiblePosts()`, `offerHref()` in `content/site.ts`; do not add ad-hoc checks.
+`offerHref()` in `content/site.ts`; do not add ad-hoc checks.
 
 ## Scroll-reveal
 
@@ -273,7 +273,7 @@ cell (and missing leading digits are reserved invisibly) to keep the layout stil
 - `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`) feeds
   `lib/site-url.ts` → `metadataBase`, sitemap, robots, JSON-LD. **Set it in Vercel.**
 - Metadata lives in `app/layout.tsx` (copy from `content/site.ts` `seo`/`title`/`description`).
-- `app/opengraph-image.tsx` (+ `twitter-image`, `icon`, `apple-icon`) use `next/og` and
+- `app/opengraph-image.tsx` (+ `twitter-image`) use `next/og` and
   **`export const runtime = "edge"`**: the Node runtime fails on Windows (invalid font
   URL). Poppins is fetched in `lib/og-font.ts`.
 - `content/brand.ts` is a JS mirror of the brand colours for those images (they cannot
@@ -316,3 +316,24 @@ cell (and missing leading digits are reserved invisibly) to keep the layout stil
   captures come out cropped. Use the browser pane's emulation for mobile shots.
 - In Git Bash, a bare `/` argument is rewritten to a Windows path; prefix
   `MSYS_NO_PATHCONV=1` when passing URL paths to scripts.
+
+## Career Journey
+
+`site.journey` (steps: year + milestones{label, org?, logo?}; `presentLabel`, `atLabel`) renders `components/sections/Journey.tsx` (`#journey`, below About, not in the nav). One `<ol>`: a snake path from `lg` (4 columns, 132x44 pills, row 1 left to right, a rounded SVG turn on the right, row 2 right to left, ending in an arrowhead into the highlighted "Present" pill), a vertical timeline below. Connectors are positioned from the pill edges (`50% ± 66px`), so they line up at any desktop width. Logos in `public/logos/` sit on a white `.logo-tile` (token `--logo-tile`; the PNGs have white backgrounds); a milestone with no `logo` gets a FileText tile. Animation: `ui/JourneyProgress` (client) runs `--p` 0 to 1 over 1.6s once, when first in view; connectors derive their fill from `--p` (`--s`, `--l`, `--e` per connector, `.jr-*` in `globals.css`) and each `[data-jr-node]` appears when the line reaches `data-at`. Fully drawn without JS or under reduced motion. If you change the pill size (132x44) or row gap (64px), update the offsets in `Journey.tsx`.
+
+## Who I Help and Advisory
+
+Flags `features.whoIHelp` (true) / `features.advisory` (currently **false**: the section and its nav link are hidden, code and content kept; nothing else links to `#advisory`). Order: Writing, Who I Help (`#who-i-help`, no nav link), Advisory & Mentorship (`#advisory`), Testimonials. The nav has an "Advisory" link (flag `advisory`) that also highlights while Who I Help is in view (`alsoIds`). Cards: `ui/Emoji` in accent-tinted tiles (aria-hidden); copy, chips and booking links are in `site.ts` (booking buttons are `mailto:` with `TODO(chinmayi)` to swap for Calendly/Topmate). Their emoji are not in the Noto subset, so they use the system emoji font.
+
+## Writing (blog)
+
+`content/writing/<slug>.mdx` = posts (frontmatter: title, slug, summary, type, series, date ("" = hidden), readingTime, tags, linkedinUrl, credit?, order). `lib/writing.ts` (`getAllPosts`, `getPostBySlug`, `getNextPost`) validates it like `lib/work.ts` and fails the build on a bad field. Pages: `/writing` (index) and `/writing/[slug]` (SSG, Article JSON-LD, per-post OG image). The homepage Writing cards read `getAllPosts()` and link internally; the LinkedIn link lives in the article via `<LinkedInPost href label />` (MDX). Same MDX components as case studies. Post titles for the edge OG images are inlined by `next.config.mjs` as `WRITING_OG_CARDS` (restart `next dev` after changing a title). On `/writing/*` the header highlights "Writing". `site.writing.page` holds the UI strings.
+
+## Homepage motion (hero, work cards, available dot)
+
+All CSS in `app/globals.css` (`hero-*`, `avail-dot`, `wc-*`); every one is off under `prefers-reduced-motion` (elements simply appear in their final state). **Hero load-in:** `.hero-in` + `style={{"--i": n}}` (90ms apart), `.hero-photo`, badges fade in then float (`.hero-badge-in`, `.hero-float`); pure CSS, so visible without JS. **"View case study" cursor:** `work/CardCursor` (client, inside `WorkCard`; lerp 0.15, mouse pointers only, centred on keyboard focus). **Available dot:** `.avail-dot` (token `--available`), used on the first hero chip and the Contact chip with `dot: true`.
+
+
+## Experience ("What I'm doing now")
+
+`#experience` shows only the current role (`role.current`): one card whose `outcomes` (metric + text) render as 3 stat blocks, then the "Earlier roles ... my resume" line (`site.experience.earlierRoles`) and Publications. Flags: `features.pastRoles` (false) restores the old timeline with all role cards; `features.education` (false) shows the Education block and its nav link. Nav label for `#experience` is "Now" (Publications highlight it). The desktop nav shows from 1024px (`min-[1024px]` in Header); with Expertise/Offers/Advisory all on, that many links may need a higher breakpoint (about 1100-1200).

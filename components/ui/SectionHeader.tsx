@@ -11,10 +11,10 @@ interface SectionHeaderProps {
   /** A "\n" in the title is a line break from `sm` up (a space on phones). */
   title: string;
   lead?: string;
-  /** "large" is the closing call-to-action heading. */
-  size?: "default" | "large";
+  /** "large" is the closing call-to-action heading; "sub" a smaller sub-section heading (h3). */
+  size?: "default" | "large" | "sub";
   /** Heading element: h2 on the homepage; h1 on a page where this is the title. */
-  as?: "h1" | "h2";
+  as?: "h1" | "h2" | "h3";
   className?: string;
 }
 
@@ -36,8 +36,12 @@ export default function SectionHeader({
       <Heading
         id={`${id}-title`}
         className={cn(
-          "mb-3 mt-4 text-balance font-heading text-heading",
-          size === "large" ? "text-h2-xl leading-[1.25]" : "text-h2",
+          "text-balance font-heading text-heading",
+          // No eyebrow above it (sub headings): the section supplies the top spacing.
+          (eyebrow || size !== "sub") && "mt-4",
+          size === "sub" ? "text-[clamp(28px,3vw,36px)] font-bold leading-[1.2]" : "mb-3",
+          size === "large" && "text-h2-xl leading-[1.25]",
+          size === "default" && "text-h2",
         )}
       >
         {lines.map((line, index) => (

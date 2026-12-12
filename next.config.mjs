@@ -20,9 +20,33 @@ function workCards() {
       .flatMap((file) => {
         try {
           const { data } = matter(fs.readFileSync(path.join(dir, file), "utf8"));
-          const { slug, title, category } = data;
+          const { slug, title, category, published } = data;
+          if (published === false) return []; // hidden case studies get no share image
           return [slug, title, category].every((v) => typeof v === "string")
             ? [{ slug, title, category }]
+            : [];
+        } catch {
+          return [];
+        }
+      });
+  } catch {
+    return [];
+  }
+}
+
+/** Same for the posts in content/writing (slug, title, series): see lib/writing-cards.ts. */
+function writingCards() {
+  const dir = path.join(process.cwd(), "content", "writing");
+  try {
+    return fs
+      .readdirSync(dir)
+      .filter((file) => file.endsWith(".mdx"))
+      .flatMap((file) => {
+        try {
+          const { data } = matter(fs.readFileSync(path.join(dir, file), "utf8"));
+          const { slug, title, series } = data;
+          return [slug, title, series].every((v) => typeof v === "string")
+            ? [{ slug, title, series }]
             : [];
         } catch {
           return [];
@@ -41,6 +65,7 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   env: {
     WORK_OG_CARDS: JSON.stringify(workCards()),
+    WRITING_OG_CARDS: JSON.stringify(writingCards()),
   },
 };
 

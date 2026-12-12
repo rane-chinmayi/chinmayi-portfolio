@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { caseStudyHref, site } from "@/content/site";
+import { caseStudyHref, postHref, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import { getAllWork } from "@/lib/work";
+import { getAllPosts } from "@/lib/writing";
 
 /**
  * Static routes from `site.publishedRoutes` plus one entry per case study in
@@ -26,5 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...caseStudies];
+  const posts = getAllPosts().map((post) => ({
+    url: url(postHref(post.slug)),
+    lastModified,
+    changeFrequency: "yearly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...caseStudies, ...posts];
 }

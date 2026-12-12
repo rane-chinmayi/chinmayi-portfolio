@@ -15,10 +15,10 @@ export default function Work() {
     <Section id="work">
       <SectionHeader id="work" {...site.sections.work} />
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-2">
+      <ul className="mt-12 flex flex-wrap justify-center gap-5">
         {items.map((item, index) => (
-          <li key={item.slug} {...reveal(index, 2)}>
-            <WorkCard item={item} index={index} />
+          <li key={item.slug} className="w-full md:w-[calc(50%-10px)]" {...reveal(index, 2)}>
+            <WorkCard item={item} />
           </li>
         ))}
       </ul>

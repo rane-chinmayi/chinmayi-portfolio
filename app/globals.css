@@ -57,6 +57,7 @@
   --accent-2: 168 85 247; /* #A855F7  gradient end */
   --accent-text: 167 139 250; /* #A78BFA  accent text on dark */
   --accent-glow: rgba(139, 92, 246, 0.35);
+  --logo-tile: 255 255 255; /* white tile behind partner/university logos (their PNGs have white backgrounds) */
   --on-accent: 17 10 25; /* #110A19  text/icons ON accent fills (4.6:1+ on both) */
 
   /* Composite accent values, built from the tokens above. Gradients need
@@ -304,3 +305,218 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Career Journey (components/sections/Journey.tsx, ui/JourneyProgress.tsx).
+ * One variable, --p (0 to 1), is the progress of the line along the path. It
+ * defaults to 1 (fully drawn, no JS needed); the client component animates it
+ * from 0 to 1 once per page load. Each connector derives its own fill from
+ * --s (where it starts on the path) and --l (its share of the path length).
+ * ------------------------------------------------------------------------- */
+.jr {
+  --p: 1;
+}
+.logo-tile {
+  background-color: rgb(var(--logo-tile));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.jr-fill-x {
+  transform: scaleX(clamp(0, calc((var(--p) - var(--s)) / var(--l)), 1));
+}
+.jr-fill-y {
+  transform: scaleY(var(--p));
+}
+.jr-cap {
+  opacity: clamp(0, calc((var(--p) - var(--e)) * 40), 1);
+}
+.jr-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, calc((var(--p) - var(--s)) / var(--l)), 1));
+}
+.jr-node {
+  transition:
+    opacity 500ms ease-out,
+    transform 500ms ease-out;
+}
+.jr-node[data-jr="hidden"] {
+  opacity: 0;
+  transform: scale(0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jr-node {
+    transition: none;
+  }
+  .jr-node[data-jr="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.jr-present-glow {
+  box-shadow: 0 4px 18px var(--accent-glow);
+}
+
+/* "Who I've worked with" marquee: two equal groups, the track moves left by exactly one
+   group (-50%), so the loop has no jump. --ww-duration is set from the measured width
+   (about 25px/s). Paused on hover / keyboard focus. Reduced motion: static wrapped row. */
+.ww-strip {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.ww-track {
+  display: flex;
+  width: max-content;
+  animation: ww-scroll var(--ww-duration, 120s) linear infinite;
+}
+.ww-strip:hover .ww-track,
+.ww-strip:focus-within .ww-track {
+  animation-play-state: paused;
+}
+@keyframes ww-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ww-track {
+    animation: none;
+    width: auto;
+    padding-inline: 24px;
+  }
+  .ww-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px 48px;
+  }
+  .ww-item {
+    padding-right: 0;
+  }
+  .ww-dup {
+    display: none;
+  }
+}
+
+/* ---- Hero motion ---- */
+:root {
+  --available: 34 197 94; /* #22C55E  "available" dot */
+}
+
+/* Staggered load-in: pure CSS, so the hero is visible without JS; transform/opacity only,
+   so there is no layout shift. --i is the element's position (90ms apart). */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.hero-in {
+  animation: hero-in 600ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.hero-photo {
+  animation: hero-photo 600ms ease-out both;
+  animation-delay: 180ms;
+}
+/* The badges fade in once the photo is there, and only then start floating. */
+.hero-badge-in {
+  animation: hero-fade 500ms ease-out 700ms both;
+}
+.hero-float.animate-float,
+.hero-float.animate-float-alt {
+  animation-delay: 1200ms;
+}
+
+/* Pulsing "available" dot: 8px green, with a ring that scales 1 -> 2.2 while fading (2s). */
+.avail-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgb(var(--available));
+}
+.avail-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: rgb(var(--available));
+  animation: avail-ring 2s ease-out infinite;
+}
+@keyframes avail-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .hero-photo,
+  .hero-badge-in,
+  .avail-dot::after {
+    animation: none;
+  }
+  .avail-dot::after {
+    display: none;
+  }
+}
+
+/* Case-study card cursor ("View case study"): mouse-type pointers only. The pill and the dim
+   fade in/out; their position is set in components/work/CardCursor.tsx. */
+.wc-cursor {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wc-cursor {
+    display: block;
+  }
+}
+.wc-dim,
+.wc-pill {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.wc-cursor[data-visible="true"] .wc-dim,
+.wc-cursor[data-visible="true"] .wc-pill {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-dim,
+  .wc-pill {
+    transition: none;
+  }
+}
+

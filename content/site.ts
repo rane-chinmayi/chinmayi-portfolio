@@ -1,4 +1,4 @@
-import type { LinkItem, OfferItem, PostItem, SiteContent } from "./types";
+import type { LinkItem, OfferItem, SiteContent } from "./types";
 
 /**
  * Single source of truth for site copy and links.
@@ -13,14 +13,23 @@ export const site: SiteContent = {
     "AI Product Manager turning messy problems into simple AI products. Writing on applied AI for PMs and founders.",
 
   nav: [
+    // In page order. Each href is "/#<section id>" (see app/page.tsx).
     { label: "About", href: "/#about" },
+    { label: "Journey", href: "/#journey" },
     // Hidden with the Expertise section while features.expertise is false (see navLinks()).
     { label: "Expertise", href: "/#expertise", feature: "expertise" },
+    // The Toolkit block lives inside How I Think, so it highlights this link too.
+    { label: "How I Think", href: "/#how-i-think", alsoIds: ["toolkit"] },
     { label: "Work", href: "/#work" },
-    { label: "Experience", href: "/#experience" },
+    // "What I'm doing now"; the Publications block sits under it and highlights it too.
+    { label: "Now", href: "/#experience", alsoIds: ["publications"] },
+    // Hidden while features.education is false.
+    { label: "Education", href: "/#education", feature: "education" },
     { label: "Writing", href: "/#writing" },
     // Hidden with the Offers section while features.offers is false (see navLinks()).
     { label: "Courses", href: "/#offers", feature: "offers" },
+    // Who I Help has no link of its own: while it is in view this one is highlighted.
+    { label: "Advisory", href: "/#advisory", feature: "advisory", alsoIds: ["who-i-help"] },
     { label: "Contact", href: "/#contact" },
   ],
 
@@ -78,6 +87,12 @@ export const site: SiteContent = {
     newsletter: false,
     offers: false,
     expertise: false,
+    whoIHelp: true,
+    advisory: false,
+    heroChips: false,
+    contactChips: false,
+    pastRoles: false,
+    education: false,
   },
 
   seo: {
@@ -117,7 +132,7 @@ export const site: SiteContent = {
   // Static paths listed in sitemap.xml; only list pages that actually render.
   // /work/[slug] pages are added automatically from content/work (app/sitemap.ts).
   // Add "/writing" etc. here once those pages exist.
-  publishedRoutes: ["/", "/work"],
+  publishedRoutes: ["/", "/work", "/writing"],
 
   hero: {
     eyebrow: "AI × Product, made simple",
@@ -158,6 +173,9 @@ export const site: SiteContent = {
       ],
       [
         "I'm based in Mumbai, India. Alongside product work, I write about startups, growth and applied AI, focused on real decisions rather than theory.",
+      ],
+      [
+        "Along the way: OSU President's Recognition Award, CIE Scholar (the only non-MBA recipient) and Grace Hopper Scholar.",
       ],
     ],
     stats: [
@@ -202,6 +220,171 @@ export const site: SiteContent = {
         description:
           "Metrics definitions, funnels and scoring models that make decisions objective and auditable instead of gut calls.",
         chips: ["Python", "SQL", "Mixpanel", "Tableau"],
+      },
+    ],
+  },
+
+  journey: {
+    atLabel: "@",
+    presentLabel: "Present",
+    steps: [
+      {
+        year: "2019",
+        milestones: [
+          { label: "Started BTech", org: "SPIT Mumbai", logo: "/logos/spit.png", logoAlt: "SPIT Mumbai logo" },
+        ],
+      },
+      { year: "2021", milestones: [{ label: "Published my first IEEE papers" }] },
+      {
+        year: "2022",
+        // One logo for both milestones. (/logos/osu-innovation-foundation.png is kept, unused.)
+        logos: [{ src: "/logos/osu.png", alt: "Oklahoma State University logo" }],
+        milestones: [
+          { label: "Started my Master's", org: "OSU" },
+          { label: "Software Developer", org: "OSU Innovation Foundation" },
+        ],
+      },
+      {
+        year: "2023",
+        milestones: [
+          {
+            label: "I-Corps Scholar",
+            org: "NSF",
+            logo: "/logos/nsf.png",
+            logoAlt: "National Science Foundation logo",
+          },
+        ],
+      },
+      {
+        year: "2024",
+        milestones: [
+          {
+            label: "Completed my Master's · Research & Teaching Assistant",
+            org: "OSU",
+            logo: "/logos/osu.png",
+            logoAlt: "Oklahoma State University logo",
+          },
+        ],
+      },
+      {
+        year: "2025",
+        milestones: [
+          {
+            label: "Founding Product Manager",
+            org: "YPoint Combinator",
+            logo: "/logos/ypoint-combinator.png",
+            logoAlt: "YPoint Combinator logo",
+          },
+        ],
+      },
+    ],
+  },
+
+  workedWith: {
+    title: "Who I've worked with",
+    ariaLabel: "Organisations I've worked with",
+    // Add more any time: the strip works with any number of logos.
+    items: [
+      { name: "YPoint Combinator", logo: "/logos/ypoint-combinator-transparent.png" },
+      { name: "IIT Bombay", logo: "/logos/iitb.png" },
+      { name: "Maker Bhavan Foundation", logo: "/logos/mbf-mark.png" },
+      { name: "Oklahoma State University", logo: "/logos/osu-transparent.png" },
+      { name: "National Science Foundation", logo: "/logos/nsf-transparent.png" },
+      { name: "Apli AI", logo: "/logos/apli-transparent.png" },
+      { name: "Bitgenie Research", logo: "/logos/bitgenie-transparent.png" },
+      { name: "Municipal Corporation of Greater Mumbai", logo: "/logos/mcgm-transparent.png" },
+      { name: "Graduate Leadership Association of Spears", logo: "/logos/glas-transparent.png" },
+      { name: "International Student Organization, OSU", logo: "/logos/iso-osu-transparent.png" },
+      // TODO(chinmayi): add VJTI Mumbai (last): save the logo as public/logos/vjti.png, run
+      // `python scripts/make-transparent-logos.py`, then add
+      // { name: "VJTI Mumbai", logo: "/logos/vjti-transparent.png" } here.
+    ],
+  },
+
+  whoIHelp: {
+    emailLabel: "Email me",
+    notSure: "Not sure which fits? Just say hi:",
+    items: [
+      {
+        icon: "🚀",
+        emailHref: "mailto:chinmayi.m.rane@gmail.com?subject=Building%20an%20AI%20product%3A%20%5Byour%20company%5D",
+        emailAria: "Email Chinmayi about building an AI product",
+        title: "Startups & Founders",
+        description:
+          "Turning an AI idea into a scoped, testable MVP, with clickable prototypes in days, not months, so you learn what works before you build it.",
+      },
+      {
+        icon: "🧠",
+        emailHref: "mailto:chinmayi.m.rane@gmail.com?subject=AI%20adoption%3A%20%5Byour%20team%5D",
+        emailAria: "Email Chinmayi about adopting AI in your team",
+        title: "Teams Adopting AI",
+        description:
+          "Figuring out where AI actually helps: picking the right approach (RAG, agents, fine-tuning), defining evaluation metrics and designing for trust.",
+      },
+      {
+        icon: "🎓",
+        emailHref: "mailto:chinmayi.m.rane@gmail.com?subject=Breaking%20into%20product%20management",
+        emailAria: "Email Chinmayi about breaking into product management",
+        title: "Aspiring Product Managers",
+        description:
+          "Helping engineers, students and career switchers break into product, with honest advice from someone who made the same move.",
+      },
+      {
+        icon: "🌏",
+        emailHref: "mailto:chinmayi.m.rane@gmail.com?subject=Master%27s%20abroad%20to%20PM",
+        emailAria: "Email Chinmayi about a master's abroad and a PM career",
+        title: "International Students",
+        description:
+          "Navigating a master's abroad and turning it into a product career: choosing projects, building a portfolio and landing interviews.",
+      },
+    ],
+  },
+
+  advisory: {
+    items: [
+      {
+        icon: "🚀",
+        title: "AI Product Advisory",
+        description:
+          "For founders and small teams building with AI: from discovery and scoping to prototypes, specs and the metrics that prove it works.",
+        chips: [
+          "Problem Discovery",
+          "AI Use-Case Scoping",
+          "MVP Planning",
+          "PRDs & Specs",
+          "Rapid Prototyping",
+          "RAG & LLM Product Design",
+          "AI Evaluation & Metrics",
+          "Funnel Analysis",
+          "Experiment Design",
+          "Go-to-Market Strategy",
+        ],
+        // TODO(chinmayi): replace with a Calendly/Topmate link.
+        cta: {
+          label: "Book a Discovery Call",
+          href: "mailto:chinmayi.m.rane@gmail.com?subject=Discovery%20call",
+        },
+      },
+      {
+        icon: "🎯",
+        title: "PM Career Mentorship",
+        description:
+          "For engineers, students and early-career PMs: practical guidance on breaking into product, building a portfolio and preparing for AI PM interviews.",
+        chips: [
+          "Resume Review",
+          "LinkedIn Optimisation",
+          "Portfolio Feedback",
+          "Mock Interviews",
+          "Product Case Practice",
+          "Engineer → PM Transition",
+          "AI PM Interview Prep",
+          "MS Abroad → PM Roadmap",
+        ],
+        // TODO(chinmayi): replace with a booking link.
+        cta: {
+          label: "Book Mentorship",
+          href: "mailto:chinmayi.m.rane@gmail.com?subject=Mentorship",
+        },
       },
     ],
   },
@@ -292,8 +475,7 @@ export const site: SiteContent = {
   // Case-study copy lives in content/work/*.mdx (frontmatter + body); read it
   // through lib/work.ts. Only the UI strings around it are here.
   work: {
-    // Glow position per card, cycled by order (the image area is decorative).
-    glowPositions: ["30% 40%", "70% 30%", "40% 70%", "75% 65%"],
+    cursorLabel: "View case study",
     viewAllLabel: "View all case studies",
     ogFooter: "Case study",
     index: {
@@ -314,57 +496,106 @@ export const site: SiteContent = {
   },
 
   experience: {
+    earlierRoles: {
+      before: "Earlier roles are on my journey above, and in full on ",
+      linkLabel: "my resume",
+      after: ".",
+    },
     roles: [
       {
-        title: "Product Manager",
+        title: "Founding Product Manager",
         company: "YPoint Combinator (MapIoT AI)",
+        logo: "/logos/ypoint-combinator.png",
+        logoAlt: "YPoint Combinator logo",
         location: "Remote",
         dates: "May 2025 – Present",
-        summary:
-          "PM for YPC Workspace and MSIS. Built a quantitative eligibility engine that made intern bonus selection objective and auditable.",
+        context: "Product lead for YPC Workspace (company management platform) and MakerSpace Information Systems (lab management and analytics).",
+        bullets: [
+          "Built YPC Workspace solo with Claude Code, a full-stack company platform for hiring, projects and internships now used by 30+ people daily.",
+          "Closed a critical security gap by moving role-based permissions from the UI to the database level, across 5 user roles.",
+          "Replaced inconsistent bonus decisions with a weighted eligibility engine (task completion, engagement, timeliness), making top-35% intern selection objective and auditable.",
+          "Led a 6-person cross-functional team on MSIS and unblocked engineering with a technical PRD and MCP-based architecture for an AI operating layer with natural-language querying.",
+          "Cut client feedback cycles from weeks to 2 days by replacing static designs with clickable prototypes built in Claude Code.",
+        ],
+        // Shown instead of the bullets above (the bullets are kept for reference).
+        outcomes: [
+          { metric: "30+ daily users", text: "on YPC Workspace, a company platform I built solo with Claude Code." },
+          { metric: "Weeks → 2 days", text: "client feedback cycles, by replacing static designs with clickable prototypes." },
+          { metric: "5 roles secured", text: "by moving permissions from the UI to the database, plus an auditable eligibility engine for intern bonuses." },
+        ],
         current: true,
       },
       {
         title: "Graduate Research & Teaching Assistant",
         company: "Oklahoma State University",
+        logo: "/logos/osu.png",
+        logoAlt: "Oklahoma State University logo",
         location: "USA",
         dates: "Jan 2023 – Apr 2025",
-        summary:
-          "Strategy research with an NLP pipeline over 18,900+ records; taught Corporate Strategy and Programming for Data Science.",
+        bullets: [
+          "Built a Python NLP pipeline (spaCy, YAKE) that processed 18,900+ Glassdoor records, replacing manual keyword extraction in Excel for strategy research on analyst experience.",
+          "Supported graduate instruction in Corporate Strategy and Programming for Data Science.",
+        ],
       },
       {
         title: "I-Corps Scholar",
         company: "National Science Foundation",
+        logo: "/logos/nsf.png",
+        logoAlt: "National Science Foundation logo",
         location: "USA",
         dates: "Aug 2023 – Jan 2024",
-        summary:
-          "Explored commercial viability of Elsa, a home healthcare robot, through 100+ customer interviews.",
+        context: "Explored the commercial viability of Elsa, a home healthcare robot developed at Oklahoma State University.",
+        bullets: [
+          "Shaped B2B/B2C go-to-market and a dual-revenue pricing model, validating findings from 100+ customer interviews with an AI simulation layer.",
+        ],
       },
       {
         title: "Software Developer",
         company: "Innovation Foundation at OSU",
+        logo: "/logos/osu-innovation-foundation.png",
+        logoAlt: "Innovation Foundation at OSU logo",
         location: "USA",
         dates: "Sept 2022 – Jan 2023",
-        summary:
-          "Built user-facing features for Healthy Homes Youth, an Android health-education app.",
+        context: "Healthy Homes Youth, an Android app teaching students about health.",
+        bullets: [
+          "Built and iterated user-facing features within existing mobile workflows, translating project requirements into working functionality.",
+        ],
       },
     ],
-    educationHeading: "Education",
+    educationIntro: { title: "Education" },
+    gpaLabel: "GPA",
+    highlightsLabel: "Highlights",
     education: [
       {
-        label: "MS · 2022–2024",
-        degree: "Management Information Systems",
-        institution: "Oklahoma State University",
-        gpa: "GPA 3.83",
+        degree: "MS in Management Information Systems",
+        dates: "Aug 2022 – May 2024",
+        school: "Spears School of Business, Oklahoma State University, USA",
+        gpa: "3.83 / 4.0",
+        gpaNote: "Distinction",
+        logo: "/logos/osu.png",
+        logoAlt: "Oklahoma State University logo",
+        highlights: [
+          "Founding Member @ Graduate Leadership Association at Spears",
+          "CIE Scholarship recipient (only non-MBA recipient)",
+          "OSU President's Recognition Award 2024",
+        ],
       },
       {
-        label: "BTech · 2019–2022",
-        degree: "Electrical & Telecom Engineering",
-        institution: "Sardar Patel Institute of Technology",
-        gpa: "GPA 3.70",
+        degree: "BTech in Electrical & Telecommunications Engineering",
+        dates: "Aug 2019 – May 2022",
+        school: "Sardar Patel Institute of Technology, University of Mumbai, India",
+        gpa: "3.70 / 4.0",
+        gpaNote: "First Class",
+        logo: "/logos/spit.png",
+        logoAlt: "Sardar Patel Institute of Technology logo",
+        highlights: [
+          "GraceHopper (GHC) Scholar – AnitaB.org",
+          "Microsoft Learn Student Ambassador",
+          "Delegate @ Harvard Project for Asian & International Relations (HPAIR)",
+        ],
       },
     ],
-    publicationsHeading: "Publications",
+    publicationsIntro: { title: "Publications" },
     readPaperLabel: "Read paper",
     slider: {
       region: "Publications",
@@ -410,25 +641,14 @@ export const site: SiteContent = {
   },
 
   writing: {
-    posts: [
-      {
-        title: "8 AI agent architectures and when to use each",
-        type: "Carousel",
-        href: "https://lnkd.in/p/d2NMWx5M",
-      },
-      {
-        title: "PM jargon I had to secretly google in my first month",
-        type: "Carousel",
-        href: "https://lnkd.in/p/d8FCSQvT",
-      },
-      {
-        // TODO(chinmayi): when the newsletter launches, replace this with the
-        // latest issue's title and add its `href`.
-        title: "Newsletter launching soon",
-        type: "Newsletter",
-      },
-    ],
     readLabel: "Read",
+    viewAllLabel: "View all writing",
+    page: {
+      backLabel: "All writing",
+      keepReadingLabel: "Keep reading",
+      linkedinCta: "View on LinkedIn",
+      ogFooter: "Writing",
+    },
     newsletter: {
       // TODO(chinmayi): pick an email provider (Buttondown, ConvertKit, Mailchimp,
       // Beehiiv...), then set `provider` and its form POST URL in `actionUrl`.
@@ -543,7 +763,7 @@ export const site: SiteContent = {
     resumeIcon: "📄",
     location: { icon: "📍", prefix: "Currently based in", place: "Mumbai, India" },
     chips: [
-      { icon: "🌍", label: "Available worldwide" },
+      { icon: "🌍", label: "Available worldwide", dot: true },
       { icon: "💼", label: "Remote · Hybrid · On-site" },
       { icon: "✈️", label: "Open to relocation" },
     ],
@@ -552,6 +772,21 @@ export const site: SiteContent = {
   // Section headings, taken from design/design-reference.html.
   sections: {
     about: { eyebrow: "About", title: "A Bit About Me" },
+    whoIHelp: {
+      eyebrow: "Who I Help",
+      title: "Who I Help",
+      lead: "I enjoy turning messy AI ideas into products people use, and helping the next wave of PMs find their way in.",
+    },
+    advisory: {
+      eyebrow: "Beyond Product Management",
+      title: "Advisory & Mentorship",
+      lead: "Alongside my full-time role, I help early-stage teams shape AI products and mentor people moving into product management.",
+    },
+    journey: {
+      eyebrow: "Journey",
+      title: "My Career Journey",
+      lead: "From engineering in Mumbai to product in the US, and back to building AI products.",
+    },
     expertise: {
       eyebrow: "Expertise",
       title: "How I Build Products",
@@ -567,10 +802,10 @@ export const site: SiteContent = {
       title: "Products I've Shaped",
       lead: "Case studies from 0→1 platforms, AI layers and go-to-market research.",
     },
+    // (The old title was "Work Experience", with the lead "From engineering to research to product, across India and the US.")
     experience: {
-      eyebrow: "Career",
-      title: "Work Experience",
-      lead: "From engineering to research to product, across India and the US.",
+      eyebrow: "Right now",
+      title: "What I'm Doing Now",
     },
     writing: {
       eyebrow: "Writing",
@@ -582,7 +817,7 @@ export const site: SiteContent = {
       title: "Courses, Templates & Mentorship",
       lead: "Practical resources for PMs who want to build with AI.",
     },
-    testimonials: { eyebrow: "Testimonials", title: "Kind Words" },
+    testimonials: { eyebrow: "Testimonials", title: "And what they say about me" },
     contact: {
       // "\n" marks the desktop line break (see SectionHeader).
       title: "Let's Build Better Products\nTogether",
@@ -591,16 +826,26 @@ export const site: SiteContent = {
   },
 };
 
+/** URL of an article (app/writing/[slug]). */
+export function postHref(slug: string): string {
+  return `/writing/${slug}`;
+}
+
 /** URL of a case-study page (app/work/[slug]). */
 export function caseStudyHref(slug: string): string {
   return `/work/${slug}`;
 }
 
 /** Header nav links, minus any whose feature flag is off (e.g. "Courses" while offers is off). */
-export function navLinks(): LinkItem[] {
+export function navLinks(): Array<LinkItem & { ids: string[] }> {
   return site.nav
     .filter((link) => !link.feature || site.features[link.feature])
-    .map(({ label, href }) => ({ label, href }));
+    .map(({ label, href, alsoIds = [] }) => ({
+      label,
+      href,
+      // Section ids that count as this link: the href's own plus any extras.
+      ids: [href.replace(/^\/#/, ""), ...alsoIds],
+    }));
 }
 
 /** Link for an offer button, honouring the newsletter feature flag. */
@@ -613,11 +858,4 @@ export function offerHref(cta: NonNullable<OfferItem["cta"]>): string | undefine
 export function heroChips(): string[] {
   const { chips, newsletterChip, writingChip } = site.hero;
   return [...chips, site.features.newsletter ? newsletterChip : writingChip];
-}
-
-/** Writing posts: the Newsletter card is hidden while the newsletter flag is off. */
-export function visiblePosts(): PostItem[] {
-  return site.writing.posts.filter(
-    (post) => site.features.newsletter || post.type !== "Newsletter",
-  );
 }

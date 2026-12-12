@@ -6,6 +6,8 @@ export interface LinkItem {
 /** A header nav link. With `feature` set it is shown only while that flag is on. */
 export interface NavItem extends LinkItem {
   feature?: keyof FeatureFlags;
+  /** Extra section ids that highlight this link while in view (besides the href's own). */
+  alsoIds?: string[];
 }
 
 /**
@@ -23,6 +25,9 @@ export interface SectionIntro {
 
 export type SectionKey =
   | "about"
+  | "journey"
+  | "whoIHelp"
+  | "advisory"
   | "expertise"
   | "howIThink"
   | "work"
@@ -31,6 +36,78 @@ export type SectionKey =
   | "offers"
   | "testimonials"
   | "contact";
+
+/** One thing that happened in a year of the Career Journey. */
+export interface JourneyMilestone {
+  /** Role or event, e.g. "Started BTech". */
+  label: string;
+  /** Organisation, shown as "@ org". Optional. */
+  org?: string;
+  /** Logo under /public (shown on a white tile). Without one, a document icon is used. */
+  logo?: string;
+  /** Alt text of the logo (the full organisation name), since `org` may be a short form. */
+  logoAlt?: string;
+}
+
+/** An organisation in the "Who I've worked with" logo strip. */
+export interface WorkedWithItem {
+  name: string;
+  /** Logo in /public, shown on a white tile (see scripts/make-transparent-logos.py). */
+  logo: string;
+  /** Logo only: the name is not shown (it is still the alt text). */
+  hideName?: boolean;
+  /** Optional: makes the logo a link (new tab). */
+  url?: string;
+}
+
+/** A logo tile in a year's logo row. */
+export interface JourneyLogo {
+  src: string;
+  alt: string;
+}
+
+export interface JourneyStep {
+  /** Shown in the year pill, e.g. "2019". */
+  year: string;
+  /**
+   * Optional. When set, this year's logo row shows exactly these logos (and the
+   * milestone lines show none of their own), so a year can list more milestones
+   * than logos. When omitted, each milestone's own `logo` is used.
+   */
+  logos?: JourneyLogo[];
+  milestones: JourneyMilestone[];
+}
+
+export interface JourneyContent {
+  /** Chronological; the last node ("Present") is added by the section from `presentLabel`. */
+  steps: JourneyStep[];
+  /** Label of the final, highlighted node. */
+  presentLabel: string;
+  /** Prefix before an organisation, e.g. "@". */
+  atLabel: string;
+}
+
+/** Emoji + title + description card (Who I Help). */
+export interface AudienceItem {
+  /** Decorative emoji (rendered aria-hidden). */
+  icon: string;
+  title: string;
+  description: string;
+}
+
+/** A Who I Help card: audience + a pre-filled "Email me" link. */
+export interface WhoIHelpItem extends AudienceItem {
+  /** mailto: link with a URL-encoded subject. */
+  emailHref: string;
+  /** Accessible name of the email link. */
+  emailAria: string;
+}
+
+/** A large advisory/mentorship card with chips and a booking button. */
+export interface AdvisoryItem extends AudienceItem {
+  chips: string[];
+  cta: { label: string; href: string };
+}
 
 export interface HeroContent {
   eyebrow: string;
@@ -132,6 +209,11 @@ export interface WorkFrontmatter {
   timeline: string;
   tools: string[];
   tags: string[];
+  /**
+   * Optional, default true. `false` hides the case study everywhere: homepage, /work,
+   * "Next case study", sitemap, JSON-LD, and its page (404). Filtered in lib/work.ts.
+   */
+  published?: boolean;
   /** Shown in the homepage Work section. */
   featured: boolean;
   /** Sort order (ascending) on /work, the homepage and "Next case study". */
@@ -148,9 +230,9 @@ export interface WorkItem extends WorkFrontmatter {
 }
 
 export interface WorkContent {
-  /** Centre of the accent glow on each card's image area, cycled by position. */
-  glowPositions: string[];
   /** Outline button under the homepage grid. */
+  /** Pill that follows the mouse over a case-study card (decorative). */
+  cursorLabel: string;
   viewAllLabel: string;
   /** Text after the name on a case study's share image. */
   ogFooter: string;
@@ -176,17 +258,33 @@ export interface RoleItem {
   location: string;
   /** Display string, e.g. "May 2025 – Present". */
   dates: string;
-  summary: string;
+  /** Optional one-line italic context: what the product or project is. */
+  context?: string;
+  bullets: string[];
+  /** Metric + explanation lines (mini stat blocks). When set they are shown instead of `bullets`. */
+  outcomes?: Array<{ metric: string; text: string }>;
   /** The current role gets a solid accent timeline dot. */
   current?: boolean;
+  /** Organisation logo under /public. Optional: a role without one renders with no gap. */
+  logo?: string;
+  logoAlt?: string;
 }
 
 export interface EducationItem {
-  /** Small uppercase label line, e.g. "MS · 2022–2024". */
-  label: string;
   degree: string;
-  institution: string;
+  /** e.g. "Aug 2022 – May 2024". */
+  dates: string;
+  /** School, department and country on one line. */
+  school: string;
+  location?: string;
+  /** e.g. "3.83 / 4.0". */
   gpa: string;
+  /** e.g. "Distinction". Optional. */
+  gpaNote?: string;
+  /** Logo under /public, shown on a white tile. */
+  logo: string;
+  logoAlt: string;
+  highlights: string[];
 }
 
 export interface PublicationItem {
@@ -224,24 +322,47 @@ export interface SliderLabels {
 
 export interface ExperienceContent {
   roles: RoleItem[];
+  /** Small line under the current-role card; `linkLabel` links to the resume PDF. */
+  earlierRoles: { before: string; linkLabel: string; after: string };
   /** Visually hidden heading for the education cards. */
-  educationHeading: string;
+  /** Sub-section header above the education cards. */
+  educationIntro: SectionIntro;
   education: EducationItem[];
+  /** Label of the GPA pill, e.g. "GPA". */
+  gpaLabel: string;
+  /** Small heading above each card's highlights. */
+  highlightsLabel: string;
   /** Visible h3 above the publication cards (anchor: #publications). */
-  publicationsHeading: string;
+  /** Sub-section header above the publications slider. */
+  publicationsIntro: SectionIntro;
   readPaperLabel: string;
   publications: PublicationItem[];
   /** Labels for the publications slider. */
   slider: SliderLabels;
 }
 
-export type PostType = "Carousel" | "Newsletter";
-
-export interface PostItem {
+/** Frontmatter of a post in content/writing/<slug>.mdx (validated by lib/writing.ts). */
+export interface PostFrontmatter {
   title: string;
-  type: PostType;
-  /** Omit for posts that are not published yet (rendered as a plain card). */
-  href?: string;
+  slug: string;
+  summary: string;
+  /** Chip text, e.g. "Carousel". */
+  type: string;
+  /** Series name, shown as a chip on the article, e.g. "AI Agents, Simplified". */
+  series: string;
+  /** ISO date (YYYY-MM-DD); "" until set, and then not shown. */
+  date: string;
+  readingTime: string;
+  tags: string[];
+  linkedinUrl: string;
+  /** Optional attribution line shown at the end of the article. */
+  credit?: string;
+  order: number;
+}
+
+export interface PostItem extends PostFrontmatter {
+  /** MDX body. */
+  body: string;
 }
 
 export interface NewsletterContent {
@@ -271,8 +392,17 @@ export interface ProfileCardContent {
 }
 
 export interface WritingContent {
-  posts: PostItem[];
   readLabel: string;
+  viewAllLabel: string;
+  /** Strings on /writing/[slug] and /writing. */
+  page: {
+    backLabel: string;
+    /** Between the author and the reading time, e.g. "Chinmayi Rane · 6 min read". */
+    keepReadingLabel: string;
+    /** Line on the LinkedIn card inside an article. */
+    linkedinCta: string;
+    ogFooter: string;
+  };
   newsletter: NewsletterContent;
   /** Shown instead of the newsletter band while the newsletter feature is off. */
   followCta: { line: string; profile: ProfileCardContent };
@@ -321,7 +451,8 @@ export interface ContactContent {
   resumeIcon: string;
   /** "<icon> <prefix> <place>": the place is shown bold. */
   location: { icon: string; prefix: string; place: string };
-  chips: Array<{ icon: string; label: string }>;
+  /** `dot`: show the pulsing green "available" dot instead of the emoji. */
+  chips: Array<{ icon: string; label: string; dot?: boolean }>;
 }
 
 export interface FeatureFlags {
@@ -331,6 +462,18 @@ export interface FeatureFlags {
   offers: boolean;
   /** The Expertise section ("How I Build Products") and its nav link. */
   expertise: boolean;
+  /** The Who I Help section (no nav link of its own). */
+  whoIHelp: boolean;
+  /** The Advisory & Mentorship section and its nav link. */
+  advisory: boolean;
+  /** The two pills under the hero buttons. */
+  heroChips: boolean;
+  /** The three pills at the end of the Contact section. */
+  contactChips: boolean;
+  /** Older role cards (and the timeline) in the Experience section; the current role always shows. */
+  pastRoles: boolean;
+  /** The Education block (heading + cards) and its nav link. */
+  education: boolean;
 }
 
 export interface SeoContent {
@@ -353,6 +496,11 @@ export interface NotFoundContent {
 }
 
 export interface SiteContent {
+  workedWith: {
+    title: string;
+    ariaLabel: string;
+    items: WorkedWithItem[];
+  };
   name: string;
   /** Used in the header wordmark. */
   shortName: string;
@@ -393,6 +541,14 @@ export interface SiteContent {
   about: AboutContent;
   expertise: { items: ExpertiseItem[] };
   howIThink: { items: PrincipleItem[] };
+  journey: JourneyContent;
+  whoIHelp: {
+    items: WhoIHelpItem[];
+    emailLabel: string;
+    /** Line under the cards; the address after it is a mailto link. */
+    notSure: string;
+  };
+  advisory: { items: AdvisoryItem[] };
   toolkit: ToolkitContent;
   work: WorkContent;
   experience: ExperienceContent;

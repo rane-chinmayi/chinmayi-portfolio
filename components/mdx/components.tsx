@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 import { isPlainAnchor, newTabProps } from "@/lib/links";
 import Callout from "./Callout";
 import Figure from "./Figure";
+import FigureGrid from "./FigureGrid";
+import LinkedInPost from "./LinkedInPost";
 
 /*
  * Element map for case-study MDX, styled with the site tokens.
@@ -139,5 +141,7 @@ export const mdxComponents: MDXComponents = {
     />
   ),
   Figure,
+  FigureGrid,
   Callout,
+  LinkedInPost,
 };

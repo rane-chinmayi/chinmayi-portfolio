@@ -35,10 +35,10 @@ export default function WorkIndexPage() {
     <Section id="work-index" className="pt-32 md:pt-40">
       <SectionHeader id="work-index" as="h1" {...index} />
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-2">
+      <ul className="mt-12 flex flex-wrap justify-center gap-5">
         {items.map((item, itemIndex) => (
-          <li key={item.slug} {...reveal(itemIndex, 2)}>
-            <WorkCard item={item} index={itemIndex} headingLevel="h2" />
+          <li key={item.slug} className="w-full md:w-[calc(50%-10px)]" {...reveal(itemIndex, 2)}>
+            <WorkCard item={item} headingLevel="h2" />
           </li>
         ))}
       </ul>

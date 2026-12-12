@@ -77,6 +77,9 @@ function parse(file: string): WorkItem {
   if (!SLUG.test(slug)) fail(file, "slug", "must be lowercase letters, digits and hyphens");
   if (slug !== fileSlug) fail(file, "slug", `must match the file name ("${fileSlug}")`);
 
+  if (data.published !== undefined && typeof data.published !== "boolean") {
+    fail(file, "published", "must be true or false");
+  }
   if (typeof data.featured !== "boolean") fail(file, "featured", "must be true or false");
   if (typeof data.order !== "number" || !Number.isFinite(data.order)) {
     fail(file, "order", "must be a number");
@@ -91,6 +94,7 @@ function parse(file: string): WorkItem {
     timeline: text(data, file, "timeline"),
     tools: textList(data, file, "tools"),
     tags: textList(data, file, "tags"),
+    published: data.published !== false,
     featured: data.featured,
     order: data.order,
     metrics: objectList(data, file, "metrics", ["value", "label"], 1) as unknown as WorkMetric[],
@@ -102,7 +106,12 @@ function parse(file: string): WorkItem {
 
 let cache: WorkItem[] | null = null;
 
-/** All case studies, sorted by `order`. Cached in production, re-read in dev. */
+/**
+ * All PUBLISHED case studies, sorted by `order` (cached in production, re-read in
+ * dev). Every consumer (homepage, /work, "Next case study", sitemap, JSON-LD,
+ * generateStaticParams, the case-study page) goes through here, so a case study
+ * with `published: false` appears nowhere and its URL is a 404.
+ */
 export function getAllWork(): WorkItem[] {
   if (cache && process.env.NODE_ENV === "production") return cache;
 
@@ -110,6 +119,7 @@ export function getAllWork(): WorkItem[] {
     .readdirSync(WORK_DIR)
     .filter((file) => file.endsWith(".mdx"))
     .map(parse)
+    .filter((item) => item.published !== false)
     .sort((a, b) => a.order - b.order);
 
   const seen = new Map<string, string>();

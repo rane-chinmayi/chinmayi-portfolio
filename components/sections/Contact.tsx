@@ -56,16 +56,18 @@ export default function Contact() {
         </span>
       </p>
 
+      {site.features.contactChips && (
       <ul className="mt-6 flex flex-wrap justify-center gap-3" {...reveal()}>
-        {contact.chips.map(({ icon, label }) => (
+        {contact.chips.map(({ icon, label, dot }) => (
           <li key={label}>
             <Chip tone="muted" size="md">
-              <Emoji size="sm">{icon}</Emoji>
+              {dot ? <span className="avail-dot" aria-hidden="true" /> : <Emoji size="sm">{icon}</Emoji>}
               {label}
             </Chip>
           </li>
         ))}
       </ul>
+      )}
     </Section>
   );
 }

@@ -1,5 +1,5 @@
-import { caseStudyHref, site } from "@/content/site";
-import type { WorkItem } from "@/content/types";
+import { caseStudyHref, postHref, site } from "@/content/site";
+import type { PostItem, WorkItem } from "@/content/types";
 import { siteUrl } from "./site-url";
 
 const personId = `${siteUrl}/#person`;
@@ -50,6 +50,27 @@ export function personJsonLd() {
   return {
     "@context": "https://schema.org",
     "@graph": [person, ...papers],
+  };
+}
+
+/** schema.org Article for a post page, built from its frontmatter. */
+export function articleJsonLd(post: PostItem) {
+  const url = `${siteUrl}${postHref(post.slug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.summary,
+    url,
+    mainEntityOfPage: url,
+    image: `${url}/opengraph-image`,
+    articleSection: post.series,
+    keywords: post.tags.join(", "),
+    inLanguage: "en-GB",
+    ...(post.date && { datePublished: post.date }),
+    author: personRef,
+    publisher: personRef,
+    isPartOf: { "@type": "WebSite", name: site.name, url: siteUrl },
   };
 }
 

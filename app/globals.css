@@ -2,58 +2,140 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * DESIGN TOKENS: the single source of truth for colour, radius and layout.
+ * Components never hard-code colours; they use the Tailwind names mapped in
+ * tailwind.config.ts.
+ *
+ * Two kinds of colour token:
+ *  - Solid colours are space-separated RGB triplets, so Tailwind opacity
+ *    modifiers work: `bg-accent/20`, `text-foreground/80`.
+ *  - Translucent colours (surface, borders, fills, glow) are complete rgba()
+ *    values with their alpha baked in. Use them as-is, with no `/xx` modifier.
+ *
+ * BRAND COLOUR (violet gradient): change --accent, --accent-2, --accent-text,
+ * --accent-glow and --on-accent together. Everything accent-derived (the
+ * gradient primary button, glow shadows, page glow, links) reads from these,
+ * and content/brand.ts mirrors them for generated images.
+ *   Blue alternative (the previous theme; --on-accent was white):
+ *     --accent:      46 91 255;             #2E5BFF
+ *     --accent-2:    46 91 255;             (solid: same as --accent)
+ *     --accent-text: 143 168 255;           #8FA8FF
+ *     --accent-glow: rgba(46, 91, 255, 0.28);
+ *     --on-accent:   255 255 255;           #FFFFFF
+ */
 :root {
-  --background: 10 10 15;
-  --foreground: 245 245 247;
-  --muted: 160 160 171;
-  --card: 19 19 24;
-  --card-elevated: 26 26 34;
+  /* Surfaces */
+  --bg: 8 8 11; /* #08080B */
+  --surface: rgba(22, 22, 32, 0.72); /* glass card */
+  --surface-solid: 16 16 24; /* #101018 */
+  --media-bg: 18 18 27; /* #12121B  case-study image area */
+  --field-bg: 14 14 20; /* #0E0E14  form inputs */
+  --marker-bg: 42 42 56; /* #2A2A38  past-role timeline dot */
+
+  /* Borders and fills (translucent) */
   --border: rgba(255, 255, 255, 0.08);
-  --accent: 139 92 246;
-  --accent-hover: 168 85 247;
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-soft: rgba(255, 255, 255, 0.1); /* eyebrow, icon tiles */
+  --border-chip: rgba(255, 255, 255, 0.12);
+  --fill-subtle: rgba(255, 255, 255, 0.03);
+  --fill-chip: rgba(255, 255, 255, 0.05);
+  --fill-soft: rgba(255, 255, 255, 0.06); /* icon tiles */
+  --border-field: rgba(255, 255, 255, 0.16); /* form inputs */
+  --grid-line: rgba(255, 255, 255, 0.025);
+
+  /* Text */
+  --text: 248 250 252; /* #F8FAFC */
+  --text-muted: 182 186 200; /* #B6BAC8 */
+  --text-subtle: 138 142 160; /* #8A8EA0 */
+  --chip-text: 228 222 255; /* #E4DEFF */
+  --text-soft: 226 228 236; /* #E2E4EC  testimonial quote */
+  --text-heading: 182 186 200; /* #B6BAC8  page and section headings (h1/h2) and the hero name */
+
+  /* Accent (brand) */
+  --accent: 139 92 246; /* #8B5CF6  solid fills (dots, avatar), gradient start */
+  --accent-2: 168 85 247; /* #A855F7  gradient end */
+  --accent-text: 167 139 250; /* #A78BFA  accent text on dark */
+  --accent-glow: rgba(139, 92, 246, 0.35);
+  --logo-tile: 255 255 255; /* white tile behind partner/university logos (their PNGs have white backgrounds) */
+  --on-accent: 17 10 25; /* #110A19  text/icons ON accent fills (4.6:1+ on both) */
+
+  /* Composite accent values, built from the tokens above. Gradients need
+     rgb(var(--x)): the tokens are bare triplets ("139 92 246"), which are not
+     a valid colour on their own inside linear-gradient(). */
+  --accent-gradient: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  --accent-shadow: 0 8px 32px var(--accent-glow); /* resting button glow */
+  --accent-shadow-strong: 0 10px 40px var(--accent-glow), 0 4px 14px var(--accent-glow); /* hover */
+  --error: 252 165 165; /* #FCA5A5  form errors (8:1 on --bg) */
+
+  /* Shape and layout */
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 999px;
+  --container-max: 1072px; /* content width; the Container adds 2 x 24px gutters = 1120px */
+  --nav-max: 1080px; /* header pill */
+  --container-timeline: 900px; /* experience: matches the sample's 900px timeline (line + 864px cards) */
+  --container-narrow: 900px; /* testimonials, contact */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
 
 body {
-  color: rgb(var(--foreground));
-  background-color: rgb(var(--background));
-  background-image: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 28px 28px;
+  /* The reference sets no base line-height (browser "normal"), and sets an
+     explicit one only where it matters. Match that, rather than Tailwind's 1.5. */
+  line-height: normal;
+  color: rgb(var(--text));
+  background-color: rgb(var(--bg));
+  /* faint 64px line grid */
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-@layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-accent-hover hover:shadow-glow;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-full border border-border bg-transparent px-6 py-3 text-sm font-medium text-foreground transition-colors duration-200 hover:border-white/20 hover:bg-white/5;
-  }
-
-  .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted;
-  }
-
-  .card {
-    @apply rounded-2xl border border-border bg-card transition-shadow duration-200 hover:shadow-lg hover:shadow-black/20;
-  }
-
-  .section-heading {
-    @apply mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl;
-  }
+:focus-visible {
+  outline: 2px solid rgb(var(--accent-text));
+  outline-offset: 2px;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /*
+   * Accent utilities live here, not in tailwind.config.ts, on purpose: a running
+   * `next dev` does NOT pick up new tailwind.config.ts keys until it is
+   * restarted (it keeps serving the old CSS, so these would silently be missing
+   * and a primary button would render with no fill). Rules in this file
+   * hot-reload.
+   */
+  .bg-accent-gradient {
+    background-image: var(--accent-gradient);
+  }
+
+  /* Deeper button glow on hover (paired with Tailwind's shadow-glow). A plain
+     :hover rule rather than a hover: variant, so it never depends on Tailwind
+     regenerating variants. Specificity (class + :hover) beats .shadow-glow. */
+  .glow-hover:hover {
+    box-shadow: var(--accent-shadow-strong);
+  }
+
+  /* Like glow-hover, but triggered by hovering/focusing a parent `.group` (the
+     profile card strengthens its Follow pill's glow). Plain CSS: Tailwind reads
+     shadow-[var(--x)] as a shadow colour, not a box-shadow. */
+  .group:hover .group-glow,
+  .group:focus-visible .group-glow {
+    box-shadow: var(--accent-shadow-strong);
+  }
+
+  /* Colour of page/section headings and the hero name (SectionHeader, case-study
+     and 404 titles, Hero h1). Card titles, stats and eyebrows keep text-foreground. */
+  .text-heading {
+    color: rgb(var(--text-heading));
   }
 
   .animate-blink {
@@ -64,6 +146,29 @@ body {
     animation-name: twinkle;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
+  }
+
+  /*
+   * Gentle float for the two badges on the hero photo: one `float` keyframe
+   * (translateY only, so no layout shift), two timings so they drift out of
+   * sync. The negative delay starts the second badge part-way through its
+   * cycle, so neither waits before moving. Off under reduced motion (below).
+   */
+  /* Timeline node (How I Think): a soft resting glow that pulses on hover only. */
+  .node-glow {
+    box-shadow: 0 0 22px -6px var(--accent-glow);
+  }
+
+  .node-glow:hover {
+    animation: node-pulse 1.8s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 3.8s ease-in-out infinite;
+  }
+
+  .animate-float-alt {
+    animation: float 3.2s ease-in-out -1.4s infinite;
   }
 }
 
@@ -78,6 +183,27 @@ body {
   }
 }
 
+@keyframes node-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 22px -6px var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 34px 2px var(--accent-glow);
+  }
+}
+
+/* 6px of travel, up and back. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {
@@ -87,3 +213,320 @@ body {
     opacity: var(--star-opacity, 0.6);
   }
 }
+
+/* Scroll-reveal (see lib/reveal.ts, components/ui/RevealObserver.tsx).
+   Elements are visible by default; the observer only adds `hidden` after
+   hydration, and only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /*
+   * "How I Think" timeline items (data-reveal-kind="timeline"). The <li> is the
+   * observed element; it stays put and its two children animate from its state:
+   * the node scales in (0.8 -> 1), then the card travels 100px toward the
+   * centre line from its own side (phones: always from the right, toward the
+   * line on the left). Transform and opacity only. The list clips overflow-x so
+   * the offset never causes a scrollbar.
+   */
+  [data-reveal="hidden"][data-reveal-kind="timeline"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal="hidden"] .tl-node {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  [data-reveal="hidden"] .tl-card {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+
+  @media (min-width: 768px) {
+    [data-reveal="hidden"][data-tl-side="left"] .tl-card {
+      transform: translateX(-100px);
+    }
+  }
+
+  [data-reveal="shown"] .tl-node {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 450ms ease-out,
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The card starts 150ms after the node, so it appears to connect to it. */
+  [data-reveal="shown"] .tl-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms,
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+  }
+
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms ease-out var(--reveal-delay, 0ms),
+      transform 500ms ease-out var(--reveal-delay, 0ms);
+  }
+}
+
+/* Reduced motion: stars stay still (visible), the cursor stops blinking. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle {
+    animation: none;
+    opacity: var(--star-opacity, 0.5);
+  }
+
+  .animate-blink {
+    animation: none;
+  }
+
+  .animate-float,
+  .animate-float-alt,
+  .node-glow:hover {
+    animation: none;
+  }
+
+  /* Catch-all: no transitions or animations anywhere. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Career Journey (components/sections/Journey.tsx, ui/JourneyProgress.tsx).
+ * One variable, --p (0 to 1), is the progress of the line along the path. It
+ * defaults to 1 (fully drawn, no JS needed); the client component animates it
+ * from 0 to 1 once per page load. Each connector derives its own fill from
+ * --s (where it starts on the path) and --l (its share of the path length).
+ * ------------------------------------------------------------------------- */
+.jr {
+  --p: 1;
+}
+.logo-tile {
+  background-color: rgb(var(--logo-tile));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.jr-fill-x {
+  transform: scaleX(clamp(0, calc((var(--p) - var(--s)) / var(--l)), 1));
+}
+.jr-fill-y {
+  transform: scaleY(var(--p));
+}
+.jr-cap {
+  opacity: clamp(0, calc((var(--p) - var(--e)) * 40), 1);
+}
+.jr-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, calc((var(--p) - var(--s)) / var(--l)), 1));
+}
+.jr-node {
+  transition:
+    opacity 500ms ease-out,
+    transform 500ms ease-out;
+}
+.jr-node[data-jr="hidden"] {
+  opacity: 0;
+  transform: scale(0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jr-node {
+    transition: none;
+  }
+  .jr-node[data-jr="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.jr-present-glow {
+  box-shadow: 0 4px 18px var(--accent-glow);
+}
+
+/* "Where I've made an impact" marquee: two equal groups, the track moves left by exactly one
+   group (-50%), so the loop has no jump. --ww-duration is set from the measured width
+   (about 25px/s). Paused on hover / keyboard focus. Reduced motion: static wrapped row. */
+.ww-strip {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.ww-track {
+  display: flex;
+  width: max-content;
+  animation: ww-scroll var(--ww-duration, 120s) linear infinite;
+}
+.ww-strip:hover .ww-track,
+.ww-strip:focus-within .ww-track {
+  animation-play-state: paused;
+}
+@keyframes ww-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ww-track {
+    animation: none;
+    width: auto;
+    padding-inline: 24px;
+  }
+  .ww-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px 48px;
+  }
+  .ww-item {
+    padding-right: 0;
+  }
+  .ww-dup {
+    display: none;
+  }
+}
+
+/* ---- Hero motion ---- */
+:root {
+  --available: 34 197 94; /* #22C55E  "available" dot */
+}
+
+/* Staggered load-in: pure CSS, so the hero is visible without JS; transform/opacity only,
+   so there is no layout shift. --i is the element's position (90ms apart). */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.hero-in {
+  animation: hero-in 600ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.hero-photo {
+  animation: hero-photo 600ms ease-out both;
+  animation-delay: 180ms;
+}
+/* The badges fade in once the photo is there, and only then start floating. */
+.hero-badge-in {
+  animation: hero-fade 500ms ease-out 700ms both;
+}
+.hero-float.animate-float,
+.hero-float.animate-float-alt {
+  animation-delay: 1200ms;
+}
+
+/* Pulsing "available" dot: 8px green, with a ring that scales 1 -> 2.2 while fading (2s). */
+.avail-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgb(var(--available));
+}
+.avail-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: rgb(var(--available));
+  animation: avail-ring 2s ease-out infinite;
+}
+@keyframes avail-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .hero-photo,
+  .hero-badge-in,
+  .avail-dot::after {
+    animation: none;
+  }
+  .avail-dot::after {
+    display: none;
+  }
+}
+
+/* Who I Help cards: on mouse devices the "Email me" row is hidden (space reserved) until the
+   card is hovered or focused; touch devices always show it. Reduced motion: fade only. */
+@media (hover: hover) and (pointer: fine) {
+  .wh-mail {
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+  }
+  .wh-card:hover .wh-mail,
+  .wh-card:focus-visible .wh-mail {
+    opacity: 1;
+    transform: none;
+  }
+  .wh-card:hover {
+    border-color: var(--border-strong);
+  }
+  .wh-card:hover .wh-arrow,
+  .wh-card:focus-visible .wh-arrow {
+    transform: translateX(4px);
+  }
+}
+.wh-arrow {
+  transition: transform 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wh-mail {
+    transform: none !important;
+  }
+  .wh-arrow {
+    transform: none !important;
+    transition: none;
+  }
+}
+

@@ -1,0 +1,151 @@
+---
+title: "DocPilot — From Zero to Shipped"
+slug: docpilot
+summary: "How I built an AI documentation assistant, evaluated it with 50 questions achieving 74% accuracy, and reduced lookup time by 84%."
+category: "AI Product · RAG"
+role: "Solo builder & PM"
+timeline: "2026"
+tools: ["Gemini", "FAISS", "FastAPI", "React", "Vercel"]
+tags: ["AI Product Strategy", "LLMs", "Metrics", "Prompt Engineering", "RAG"]
+featured: true
+order: 1
+metrics:
+  - value: "84.2%"
+    label: "Time saved vs manual"
+  - value: "50"
+    label: "Questions evaluated"
+  - value: "74%"
+    label: "Answer accuracy"
+  - value: "4.31s"
+    label: "Avg response time"
+links:
+  - label: "Try DocPilot"
+    href: "https://docpilot-analytics.vercel.app/"
+  - label: "Full evaluation sheet"
+    href: "https://docs.google.com/spreadsheets/d/1JeSTGa-tOZ6m7N4lXh14h0MY4l8JMekg/edit?usp=sharing&ouid=109161677843570711070&rtpof=true&sd=true"
+---
+
+<Figure src="/work/docpilot/hero.png" alt="DocPilot home screen: a robot logo, the tagline 'Get instant answers from your analytics tool docs', a model selector set to Gemini 2.5 Flash, tool buttons for Amplitude, Mixpanel and Google Analytics, and Assistant and Analytics tabs" />
+
+## The Problem
+
+Every PM and analyst who uses Amplitude has had this experience: you're mid-analysis, you need to set up a funnel or configure a retention chart, and you can't remember the exact steps. So you open the documentation, search for what you need, skim three different pages, and 20 minutes later you're back where you started.
+
+This isn't an Amplitude problem specifically — it happens with Mixpanel, Google Analytics, and every other analytics tool. The documentation exists, but finding the right answer quickly doesn't.
+
+I wanted to fix that. Not by writing better docs, but by building something that reads the docs for you.
+
+---
+
+## What I Built
+
+DocPilot is an AI assistant that answers questions about analytics tools instantly, using official documentation as the knowledge base. You ask a question in plain English, it finds the most relevant sections from the actual docs, and generates a precise answer with a link back to the source.
+
+The core architecture is RAG — Retrieval Augmented Generation. Instead of relying on an AI's training data (which gets outdated and hallucinates), DocPilot first retrieves the most relevant documentation chunks, then generates an answer grounded in those chunks. Every answer traces back to a real source.
+
+I built it to cover three tools: Amplitude, Mixpanel, and Google Analytics — 145+ documentation chunks total, each tool with its own search index.
+
+The product includes a multi-turn chat interface, confidence scoring on every answer, related question suggestions, source documentation links, response time tracking, and a model fallback chain to handle free-tier API rate limits gracefully.
+
+<Figure src="/work/docpilot/interface.png" alt="DocPilot chat: the question 'What is a cohort?' answered with a Low Confidence badge, a 2.7s response time, the gemini-2.5-flash model, a View Source Documentation link, Helpful and Not Helpful buttons, and suggested follow-up questions" />
+
+---
+
+## Key Product Decisions
+
+### Why RAG over fine-tuning
+
+The obvious alternative was fine-tuning a model on Amplitude docs. I chose RAG for two reasons. First, documentation changes — fine-tuned models go stale. RAG lets me update the knowledge base without retraining anything. Second, source attribution matters for trust. If a user gets a wrong answer, they need to know where it came from so they can verify. RAG makes every answer auditable.
+
+### Why cover three tools instead of one
+
+My first instinct was to ship Amplitude-only and expand later. But after thinking about who actually uses these tools, I realised most PMs and analysts don't use just one. They switch between tools depending on the company they're at. A multi-tool copilot is a more honest reflection of how analytics work actually happens. Separate indexes per tool meant no cross-contamination between answers.
+
+<Figure src="/work/docpilot/tools.png" alt="DocPilot with the Mixpanel tool selected, showing Mixpanel starter questions and the message 'Switched to Mixpanel — ask me anything!'" />
+
+### Why add confidence scoring
+
+Early testing showed that some answers were more grounded than others depending on how well the retrieved chunks matched the query. Rather than hiding this, I surfaced it. A "Low Confidence" badge tells the user to verify the answer themselves. My evaluation confirmed this was the right call: confidence calibration turned out to be the single strongest signal in the whole product, more on that below.
+
+### Why I evaluated it myself instead of relying on user feedback
+
+I tried to get real users to test DocPilot. I didn't get enough responses to generate statistically meaningful usage data — and I'd rather be upfront about that than inflate the numbers. Instead, I designed a structured self-evaluation: 50 questions across all three tools, each one checked against official documentation, with response time and manual search time recorded for comparison. This gave me defensible, reproducible metrics I can walk through question by question, instead of vanity numbers I can't back up.
+
+### What I deliberately didn't build
+
+I considered adding Heap and Looker. I chose not to. Adding more tools without validating the existing three would have been feature accumulation, not product thinking. The right time to add tool coverage is when usage data shows demand for it — not before.
+
+---
+
+## The Data
+
+I evaluated DocPilot on 50 questions — 20 Amplitude, 15 Mixpanel, 15 Google Analytics — checking each answer against the official documentation and timing how long the same answer took to find manually.
+
+<Figure src="/work/docpilot/vs-manual.png" alt="Bar chart: DocPilot answers in about 4 seconds vs about 27 seconds for manual search" />
+
+| Metric | Value |
+| --- | --- |
+| Overall Accuracy | **74%** (80% including partially correct) |
+| Avg Response Time | 4.3 seconds |
+| Avg Manual Search Time | ~27 seconds |
+| **Time Saved vs Manual Search** | **~84%** |
+
+**Accuracy by tool:**
+
+| Tool | Accuracy |
+| --- | --- |
+| Mixpanel | 87% |
+| Amplitude | 75% |
+| Google Analytics | 60% |
+
+**The standout finding — confidence calibration:**
+
+| Confidence Level | Actual Accuracy |
+| --- | --- |
+| High | **100%** |
+| Medium | 67% |
+| Low | 33% |
+
+Every single High Confidence answer was correct. This means the confidence score isn't decorative — it's a reliable signal users can act on. If DocPilot says "Low Confidence," that's a genuine cue to double-check, not noise.
+
+<Figure src="/work/docpilot/analytics.png" alt="DocPilot Analytics dashboard: 50 questions evaluated, 74% answer accuracy, 4.31s average response time and 84.2% time saved vs manual, above a bar chart of accuracy by tool for Amplitude, Mixpanel and Google Analytics (Google Analytics at 60%)" />
+
+Full evaluation data (all 50 questions, answers, and scoring) is available here: [*DocPilot Evaluation Sheet*](https://docs.google.com/spreadsheets/d/1JeSTGa-tOZ6m7N4lXh14h0MY4l8JMekg/edit?usp=sharing&ouid=109161677843570711070&rtpof=true&sd=true)
+
+**What the failures tell me:**
+
+Google Analytics was the weakest performer, and digging into the failed questions showed why: several answers I marked incorrect (date range comparisons, internal traffic filtering, goal setup in GA4) were also hard to find in manual search — meaning the underlying GA4 documentation itself is harder to scrape and structure than Amplitude's or Mixpanel's, not that retrieval failed. That's a content problem, not a model problem, and it tells me exactly where to focus next.
+
+On Amplitude, a few "incorrect" answers (like excluding users from a funnel step, or comparing segments) were actually cases where DocPilot still beat manual search — I gave up looking manually but DocPilot gave a usable direction. That nuance matters: even some "wrong" answers were still net-positive for the user.
+
+The clearest fixable gaps were terminology mismatches — DocPilot missed "N-Day retention" because the docs call it "N-Day LTV," and missed "conversion window" because the term is buried inside a UI screenshot caption rather than body text. These are chunking and content-expansion problems with a clear, scoped fix.
+
+---
+
+## What I'd Do Next
+
+**Expand Google Analytics coverage first.** It's the weakest of the three tools and the evaluation tells me exactly which categories need more documentation pages — goal setup, traffic filtering, and date range comparisons.
+
+**Fix the terminology mismatch problem.** Several failures were cases where the answer existed in the docs under a different name than the user's natural phrasing. The fix is either re-chunking with synonym tagging or adding a query-expansion step before retrieval.
+
+**Re-run the evaluation after each fix.** I'm keeping the original 50-question results as a baseline. Any future evaluation gets logged as a new pass, so I can show accuracy improving over time rather than just claiming it improved.
+
+**Build a Chrome Extension — the real vision.**
+
+The biggest friction point with DocPilot right now is tab switching. A user is on Amplitude, gets stuck, and has to open a new tab to ask a question. That's one context switch too many.
+
+The v3 vision is a Chrome Extension that sits as a chat bubble on the bottom right of any Amplitude, Mixpanel, or Google Analytics page. Click it, a sidebar opens, ask your question, get the answer — without ever leaving the tool you're working in.
+
+The backend API already exists. The extension would be a lightweight HTML/CSS/JS layer that calls the same `/ask` endpoint. The architecture is straightforward — the hard part is the product work: making the sidebar feel native to each tool's UI, handling authentication, and managing the extension store submission process.
+
+This is v3. It's the version that would make DocPilot feel less like a standalone product and more like an invisible layer on top of the tools people already use every day.
+
+**Build a Slack integration.** The friction of switching tabs to ask a question is real. If DocPilot lived inside Slack, the usage rate would be significantly higher. The backend API already exists — the Slack integration is a thin layer on top.
+
+**Expand to more tools based on demand.** Heap, Looker, and Tableau are logical next tools. I'll add them when usage data shows users are asking for them, not before.
+
+---
+
+*DocPilot is live at [DocPilot — AI Analytics Assistant](https://docpilot-analytics.vercel.app/).*
+
+*Built with Gemini AI, FAISS, FastAPI, and React. Evaluated on 50 questions across Amplitude, Mixpanel, and Google Analytics.*

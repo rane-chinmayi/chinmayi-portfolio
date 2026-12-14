@@ -1,35 +1,39 @@
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Expertise from "@/components/Expertise";
-import Toolkit from "@/components/Toolkit";
-import HowIThink from "@/components/HowIThink";
-import Experience from "@/components/Experience";
-import Education from "@/components/Education";
-import Projects from "@/components/Projects";
-import WhoIHelp from "@/components/WhoIHelp";
-import Advisory from "@/components/Advisory";
-import Testimonials from "@/components/Testimonials";
-import ContactCTA from "@/components/ContactCTA";
-import Footer from "@/components/Footer";
+import About from "@/components/sections/About";
+import Contact from "@/components/sections/Contact";
+import Experience from "@/components/sections/Experience";
+import Expertise from "@/components/sections/Expertise";
+import Journey from "@/components/sections/Journey";
+import Hero from "@/components/sections/Hero";
+import HowIThink from "@/components/sections/HowIThink";
+import Offers from "@/components/sections/Offers";
+import Testimonials from "@/components/sections/Testimonials";
+import WorkedWith from "@/components/sections/WorkedWith";
+import Work from "@/components/sections/Work";
+import Writing from "@/components/sections/Writing";
+import Advisory from "@/components/sections/Advisory";
+import WhoIHelp from "@/components/sections/WhoIHelp";
+import JsonLd from "@/components/ui/JsonLd";
+import { site } from "@/content/site";
+import { personJsonLd } from "@/lib/structured-data";
 
 export default function Home() {
   return (
-    <main id="top">
-      <Header />
+    <>
+      <JsonLd data={personJsonLd()} />
       <Hero />
       <About />
-      <Expertise />
-      <Toolkit />
+      <Journey />
+      {site.features.expertise && <Expertise />}
       <HowIThink />
+      <Work />
       <Experience />
-      <Education />
-      <Projects />
-      <WhoIHelp />
-      <Advisory />
+      <Writing />
+      {site.features.whoIHelp && <WhoIHelp />}
+      {site.features.advisory && <Advisory />}
+      {site.features.offers && <Offers />}
+      <WorkedWith />
       <Testimonials />
-      <ContactCTA />
-      <Footer />
-    </main>
+      <Contact />
+    </>
   );
 }

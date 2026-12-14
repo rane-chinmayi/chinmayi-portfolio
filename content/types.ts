@@ -49,7 +49,7 @@ export interface JourneyMilestone {
   logoAlt?: string;
 }
 
-/** An organisation in the "Who I've worked with" logo strip. */
+/** An organisation in the "Where I've made an impact" logo strip. */
 export interface WorkedWithItem {
   name: string;
   /** Logo in /public, shown on a white tile (see scripts/make-transparent-logos.py). */
@@ -232,7 +232,6 @@ export interface WorkItem extends WorkFrontmatter {
 export interface WorkContent {
   /** Outline button under the homepage grid. */
   /** Pill that follows the mouse over a case-study card (decorative). */
-  cursorLabel: string;
   viewAllLabel: string;
   /** Text after the name on a case study's share image. */
   ogFooter: string;

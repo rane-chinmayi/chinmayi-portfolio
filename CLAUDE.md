@@ -331,7 +331,7 @@ Flags `features.whoIHelp` (true) / `features.advisory` (currently **false**: the
 
 ## Homepage motion (hero, work cards, available dot)
 
-All CSS in `app/globals.css` (`hero-*`, `avail-dot`, `wc-*`); every one is off under `prefers-reduced-motion` (elements simply appear in their final state). **Hero load-in:** `.hero-in` + `style={{"--i": n}}` (90ms apart), `.hero-photo`, badges fade in then float (`.hero-badge-in`, `.hero-float`); pure CSS, so visible without JS. **"View case study" cursor:** `work/CardCursor` (client, inside `WorkCard`; lerp 0.15, mouse pointers only, centred on keyboard focus). **Available dot:** `.avail-dot` (token `--available`), used on the first hero chip and the Contact chip with `dot: true`.
+All CSS in `app/globals.css` (`hero-*`, `avail-dot`); every one is off under `prefers-reduced-motion` (elements simply appear in their final state). **Hero load-in:** `.hero-in` + `style={{"--i": n}}` (90ms apart), `.hero-photo`, badges fade in then float (`.hero-badge-in`, `.hero-float`); pure CSS, so visible without JS. **Available dot:** `.avail-dot` (token `--available`), used on the first hero chip and the Contact chip with `dot: true`.
 
 
 ## Experience ("What I'm doing now")

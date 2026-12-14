@@ -281,8 +281,8 @@ export const site: SiteContent = {
   },
 
   workedWith: {
-    title: "Who I've worked with",
-    ariaLabel: "Organisations I've worked with",
+    title: "Where I've made an impact",
+    ariaLabel: "Organisations where I've made an impact",
     // Add more any time: the strip works with any number of logos.
     items: [
       { name: "YPoint Combinator", logo: "/logos/ypoint-combinator-transparent.png" },
@@ -475,7 +475,6 @@ export const site: SiteContent = {
   // Case-study copy lives in content/work/*.mdx (frontmatter + body); read it
   // through lib/work.ts. Only the UI strings around it are here.
   work: {
-    cursorLabel: "View case study",
     viewAllLabel: "View all case studies",
     ogFooter: "Case study",
     index: {

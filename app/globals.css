@@ -356,7 +356,7 @@ body {
   box-shadow: 0 4px 18px var(--accent-glow);
 }
 
-/* "Who I've worked with" marquee: two equal groups, the track moves left by exactly one
+/* "Where I've made an impact" marquee: two equal groups, the track moves left by exactly one
    group (-50%), so the loop has no jump. --ww-duration is set from the measured width
    (about 25px/s). Paused on hover / keyboard focus. Reduced motion: static wrapped row. */
 .ww-strip {
@@ -494,28 +494,38 @@ body {
   }
 }
 
-/* Case-study card cursor ("View case study"): mouse-type pointers only. The pill and the dim
-   fade in/out; their position is set in components/work/CardCursor.tsx. */
-.wc-cursor {
-  display: none;
-}
+/* Who I Help cards: on mouse devices the "Email me" row is hidden (space reserved) until the
+   card is hovered or focused; touch devices always show it. Reduced motion: fade only. */
 @media (hover: hover) and (pointer: fine) {
-  .wc-cursor {
-    display: block;
+  .wh-mail {
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+  }
+  .wh-card:hover .wh-mail,
+  .wh-card:focus-visible .wh-mail {
+    opacity: 1;
+    transform: none;
+  }
+  .wh-card:hover {
+    border-color: var(--border-strong);
+  }
+  .wh-card:hover .wh-arrow,
+  .wh-card:focus-visible .wh-arrow {
+    transform: translateX(4px);
   }
 }
-.wc-dim,
-.wc-pill {
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-}
-.wc-cursor[data-visible="true"] .wc-dim,
-.wc-cursor[data-visible="true"] .wc-pill {
-  opacity: 1;
+.wh-arrow {
+  transition: transform 200ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wc-dim,
-  .wc-pill {
+  .wh-mail {
+    transform: none !important;
+  }
+  .wh-arrow {
+    transform: none !important;
     transition: none;
   }
 }
